@@ -1,0 +1,227 @@
+/* ============================================================
+   responsive.css — 响应式断点
+   适配桌面、平板、手机等不同屏幕尺寸
+   ============================================================ */
+
+/* ---- 平板及以下（≤ 1024px） ---- */
+@media (max-width: 1024px) {
+  .header__controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header__controls-right {
+    align-self: flex-start;
+  }
+
+  .mic-btn {
+    width: var(--mic-btn-size-sm);
+    height: var(--mic-btn-size-sm);
+  }
+
+  .mic-btn__icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .decorative-circle--outer {
+    width: 340px;
+    height: 340px;
+  }
+
+  .decorative-circle--inner {
+    width: 220px;
+    height: 220px;
+  }
+}
+
+/* ---- 手机横屏 / 小平板（≤ 768px） ---- */
+@media (max-width: 768px) {
+  :root {
+    --footer-min-height: 35vh;
+  }
+
+  .app__header {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .app__footer {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .header__controls-left {
+    gap: var(--space-4);
+  }
+
+  .header__controls-right {
+    display: none; /* 手机上隐藏 theme toggle，改用其他入口 */
+  }
+
+  .mic-btn {
+    width: 80px;
+    height: 80px;
+  }
+
+  .mic-btn__icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .decorative-circle--outer {
+    width: 260px;
+    height: 260px;
+  }
+
+  .decorative-circle--inner {
+    width: 170px;
+    height: 170px;
+  }
+
+  .translation-result__translated {
+    font-size: var(--text-lg);
+  }
+
+  .translation-placeholder {
+    font-size: var(--text-lg);
+  }
+
+  .footer__powered-by {
+    font-size: 7px;
+  }
+
+  .modal {
+    max-width: 100%;
+    max-height: 90vh;
+    max-height: 90dvh;
+    border-radius: var(--radius-2xl);
+  }
+
+  .modal__header {
+    padding: var(--space-4);
+  }
+
+  .modal__body {
+    padding: var(--space-4);
+  }
+
+  .control-group__label {
+    font-size: 11px;
+  }
+
+  .select-wrapper__select {
+    font-size: var(--text-xs);
+    padding: var(--space-2) var(--space-6) var(--space-2) var(--space-3);
+  }
+}
+
+/* ---- 小手机（≤ 480px） ---- */
+@media (max-width: 480px) {
+  :root {
+    --footer-min-height: 30vh;
+  }
+
+  .app__header {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .app__footer {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .header__controls-left {
+    gap: var(--space-3);
+  }
+
+  .mic-btn {
+    width: 72px;
+    height: 72px;
+  }
+
+  .mic-btn__icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .mic-status {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+  }
+
+  .decorative-circle--outer {
+    width: 200px;
+    height: 200px;
+  }
+
+  .decorative-circle--inner {
+    width: 140px;
+    height: 140px;
+  }
+
+  .translation-result__original {
+    font-size: var(--text-xs);
+  }
+
+  .translation-result__translated {
+    font-size: var(--text-base);
+  }
+
+  .translation-placeholder {
+    font-size: var(--text-base);
+  }
+
+  .control-group__label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+}
+
+/* ---- 手机横屏（≤ 768px 且 orientation: landscape） ---- */
+@media (max-width: 768px) and (orientation: landscape) {
+  :root {
+    --footer-min-height: 50vh;
+  }
+
+  .app__main {
+    padding: var(--space-2) 0;
+  }
+
+  .mic-btn {
+    width: 64px;
+    height: 64px;
+  }
+
+  .mic-btn__icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .decorative-circle--outer,
+  .decorative-circle--inner {
+    display: none;
+  }
+}
+
+/* ---- 大桌面（≥ 1280px） ---- */
+@media (min-width: 1280px) {
+  :root {
+    --mic-btn-size: 8rem;
+  }
+
+  .decorative-circle--outer {
+    width: 600px;
+    height: 600px;
+  }
+
+  .decorative-circle--inner {
+    width: 400px;
+    height: 400px;
+  }
+
+  .translation-result__translated {
+    font-size: var(--text-3xl);
+  }
+
+  .translation-placeholder {
+    font-size: var(--text-3xl);
+  }
+}

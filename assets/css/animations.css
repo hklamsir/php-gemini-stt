@@ -1,0 +1,243 @@
+/* ============================================================
+   animations.css — 动画与过渡效果
+   关键帧动画定义、过渡效果、交互状态动效
+   ============================================================ */
+
+/* ---- 关键帧：淡入 ---- */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- 关键帧：淡入 + 上滑 ---- */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- 关键帧：淡入 + 下滑 ---- */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- 关键帧：脉动（用于录制状态） ---- */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+}
+
+/* ---- 关键帧：脉冲波纹（麦克风按钮） ---- */
+@keyframes pulse-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* ---- 关键帧：持续 ping（麦克风按钮） ---- */
+@keyframes ping-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.3;
+  }
+  75%, 100% {
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* ---- 关键帧：呼吸光晕 ---- */
+@keyframes breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.5;
+  }
+}
+
+/* ---- 关键帧：旋转加载（备用） ---- */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- 关键帧：文字渐入 ---- */
+@keyframes textReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- 关键帧：缩放弹入 ---- */
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ============================================================
+   动画工具类
+   ============================================================ */
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out both;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.4s ease-out both;
+}
+
+.animate-slide-down {
+  animation: slideDown 0.3s ease-out both;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.3s ease-out both;
+}
+
+.animate-text-reveal {
+  animation: textReveal 0.4s ease-out both;
+}
+
+/* ---- 延迟工具 ---- */
+.animate-delay-100 { animation-delay: 0.1s; }
+.animate-delay-200 { animation-delay: 0.2s; }
+.animate-delay-300 { animation-delay: 0.3s; }
+
+/* ============================================================
+   麦克风录制动画元素
+   ============================================================ */
+
+/* 脉冲光晕（模糊扩展） */
+.mic-pulse-glow {
+  position: absolute;
+  inset: -25%;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-glow);
+  filter: blur(30px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-slow);
+}
+
+.mic-pulse-glow--active {
+  opacity: 0.6;
+  animation: breathe 2s ease-in-out infinite;
+}
+
+/* ping 圆环 */
+.mic-ping-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-full);
+  border: 2px solid rgba(59, 130, 246, 0.20);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.mic-ping-ring--active {
+  animation: ping-ring 2s ease-out infinite;
+}
+
+/* 波纹圆环（向外扩散） */
+.mic-ripple-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(59, 130, 246, 0.15);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.mic-ripple-ring--active {
+  animation: pulse-ring 1.5s ease-out infinite;
+}
+
+/* ============================================================
+   过渡效果
+   ============================================================ */
+
+/* 页面切换过渡 */
+.page-transition {
+  transition: opacity var(--transition-normal),
+              transform var(--transition-normal);
+}
+
+/* 按钮 / 交互元素通用过渡 */
+.interactive {
+  transition: all var(--transition-fast);
+}
+
+.interactive:hover {
+  transform: scale(1.05);
+}
+
+.interactive:active {
+  transform: scale(0.97);
+}
+
+/* ============================================================
+   无障碍：减少动画偏好
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

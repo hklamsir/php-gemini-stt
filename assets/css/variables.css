@@ -1,0 +1,124 @@
+/* ============================================================
+   variables.css — CSS 自定义属性（设计令牌）
+   全局颜色、间距、字型、圆角、阴影、动画等变量定义
+   采用 Light 主题为默认值，Dark 主题覆写见 themes.css
+   ============================================================ */
+
+:root {
+  /* ---- 颜色：背景 ---- */
+  --color-bg: #f8fafc;
+  --color-bg-card: rgba(255, 255, 255, 0.80);
+  --color-bg-glass: rgba(255, 255, 255, 0.65);
+  --color-bg-overlay: rgba(15, 23, 42, 0.60);
+
+  /* ---- 颜色：文字 ---- */
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #64748b;
+  --color-text-tertiary: #94a3b8;
+  --color-text-inverse: #f1f5f9;
+
+  /* ---- 颜色：边框与分割线 ---- */
+  --color-border: rgba(0, 0, 0, 0.06);
+  --color-border-strong: rgba(0, 0, 0, 0.10);
+  --color-divider: rgba(0, 0, 0, 0.05);
+
+  /* ---- 颜色：品牌与强调 ---- */
+  --color-accent: #3b82f6;
+  --color-accent-hover: #2563eb;
+  --color-accent-light: rgba(59, 130, 246, 0.10);
+  --color-accent-glow: rgba(59, 130, 246, 0.40);
+
+  /* ---- 颜色：语义 ---- */
+  --color-success: #10b981;
+  --color-success-light: rgba(16, 185, 129, 0.10);
+  --color-warning: #f59e0b;
+  --color-warning-light: rgba(245, 158, 11, 0.10);
+  --color-error: #ef4444;
+  --color-error-light: rgba(239, 68, 68, 0.10);
+
+  /* ---- 颜色：麦克风渐变 ---- */
+  --color-mic-start: #3b82f6;
+  --color-mic-end: #6366f1;
+
+  /* ---- 字型 ---- */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+               'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
+               'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas,
+               'Liberation Mono', Menlo, monospace;
+
+  /* ---- 字型大小 ---- */
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 1rem;      /* 16px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.25rem;     /* 20px */
+  --text-2xl: 1.5rem;     /* 24px */
+  --text-3xl: 1.875rem;   /* 30px */
+
+  /* ---- 字重 ---- */
+  --font-light: 300;
+  --font-normal: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+
+  /* ---- 间距 ---- */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+
+  /* ---- 圆角 ---- */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+  --radius-full: 9999px;
+
+  /* ---- 阴影 ---- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06),
+              0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08),
+              0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.10),
+              0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+  --shadow-glow: 0 0 50px var(--color-accent-glow);
+  --shadow-glow-sm: 0 0 20px var(--color-accent-glow);
+
+  /* ---- 过渡 ---- */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ---- Z-Index 层级 ---- */
+  --z-base: 0;
+  --z-dropdown: 10;
+  --z-sticky: 20;
+  --z-overlay: 30;
+  --z-modal: 50;
+  --z-toast: 100;
+
+  /* ---- 尺寸 ---- */
+  --header-height: auto;
+  --footer-min-height: 40vh;
+  --mic-btn-size: 6rem;
+  --mic-btn-size-sm: 5rem;
+  --max-content-width: 56rem;
+
+  /* ---- 模糊 ---- */
+  --blur-sm: 8px;
+  --blur-md: 16px;
+  --blur-lg: 40px;
+  --blur-xl: 64px;
+}

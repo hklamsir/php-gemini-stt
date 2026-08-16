@@ -1,0 +1,26 @@
+# ============================================================
+# Live Translator — .gitignore
+# 核心原則：含機密與環境專屬的檔案一律不入版控，
+# 執行期產生的狀態檔也不應追蹤。
+# ============================================================
+
+# --- 機密 / 環境專屬設定 ---
+# 部署時請複製 config_sample.php → config.php 後填入真實金鑰與密碼。
+# 此檔包含真實 GEMINI_API_KEY 與 APP_PASSWORD，絕對不可提交！
+api/config.php
+
+# --- 執行期產生的狀態檔（會自動重建，非原始碼）---
+api/fallback_state.json
+
+# --- 作業系統產生的檔案 ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# --- 編輯器 / IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

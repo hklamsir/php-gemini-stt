@@ -1,0 +1,56 @@
+# Live Translator — Apache 配置
+# 部署至 InfinityFree 的 htdocs 目录
+
+# 启用 RewriteEngine
+RewriteEngine On
+
+# 强制 HTTPS（InfinityFree 支援免费 SSL）
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+# 阻擋目錄列表
+Options -Indexes
+
+# 安全：阻擋直接存取敏感檔案
+<FilesMatch "\.(env|htaccess|config\.php)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# 安全：阻擋存取 .git 等版本控制目录
+RedirectMatch 404 /\.git
+
+# 设定预设首页
+DirectoryIndex index.php
+
+# 快取设定（提升效能）
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresDefault "access plus 2 hours"
+</IfModule>
+
+# Gzip 压缩（减少传输量）
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# PHP 设定（如主机允许）
+<IfModule mod_php.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 12M
+    php_value max_execution_time 30
+    php_value max_input_time 30
+</IfModule>
