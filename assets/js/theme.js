@@ -1,24 +1,24 @@
 /**
- * theme.js — 主题切换逻辑
+ * theme.js — 主題切換邏輯
  *
- * 支持 Light / Dark / System 三种模式。
- * 通过修改 <html> 元素的 class 实现主题切换。
- * 主题偏好持久化到 localStorage。
+ * 支持 Light / Dark / System 三種模式。
+ * 通過修改 <html> 元素的 class 實現主題切換。
+ * 主題偏好持久化到 localStorage。
  */
 
 const ThemeModule = (function () {
   'use strict';
 
-  /** @type {string} 当前主题：'light' | 'dark' | 'system' */
+  /** @type {string} 當前主題：'light' | 'dark' | 'system' */
   let currentTheme = 'system';
 
-  /** localStorage 键名 */
+  /** localStorage 鍵名 */
   const STORAGE_KEY = 'theme';
 
   /**
-   * 初始化主题模块
-   * 从 localStorage 读取偏好，应用到 DOM。
-   * @returns {string} 当前生效的主题名
+   * 初始化主題模塊
+   * 從 localStorage 讀取偏好，應用到 DOM。
+   * @returns {string} 當前生效的主題名
    */
   function init() {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -33,7 +33,7 @@ const ThemeModule = (function () {
   }
 
   /**
-   * 应用主题到 DOM
+   * 應用主題到 DOM
    * @param {string} theme - 'light' | 'dark' | 'system'
    */
   function applyTheme(theme) {
@@ -49,7 +49,7 @@ const ThemeModule = (function () {
   }
 
   /**
-   * 监听系统主题变化（仅在 system 模式下生效）
+   * 監聽系統主題變化（僅在 system 模式下生效）
    */
   function listenSystemChanges() {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -61,7 +61,7 @@ const ThemeModule = (function () {
   }
 
   /**
-   * 设置主题
+   * 設置主題
    * @param {string} theme - 'light' | 'dark' | 'system'
    */
   function set(theme) {
@@ -74,14 +74,14 @@ const ThemeModule = (function () {
   }
 
   /**
-   * 获取当前主题
+   * 獲取當前主題
    * @returns {string}
    */
   function get() {
     return currentTheme;
   }
 
-  // ---- 公开 API ----
+  // ---- 公開 API ----
   return {
     init: init,
     set: set,

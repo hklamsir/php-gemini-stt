@@ -2,9 +2,9 @@
 /**
  * Live Translator — 主入口
  *
- * 实时语音翻译应用的 HTML 壳。
- * PHP 仅用于初始语言检测（根据浏览器 Accept-Language 预设 UI 语言）。
- * 所有前端逻辑由 Vanilla JS 处理。
+ * 實時語音翻譯應用的 HTML 殼。
+ * PHP 僅用於初始語言檢測（根據瀏覽器 Accept-Language 預設 UI 語言）。
+ * 所有前端邏輯由 Vanilla JS 處理。
  *
  * @package LiveTranslator
  */
@@ -12,7 +12,7 @@
 require_once __DIR__ . '/api/config.php';
 
 // ============================================================
-// 密码验证
+// 密碼驗證
 // ============================================================
 
 $isAuthenticated = isset($_COOKIE['lt_auth']) && $_COOKIE['lt_auth'] === hash('sha256', APP_PASSWORD);
@@ -88,7 +88,7 @@ if (!$isAuthenticated) {
       position: relative;
     }
 
-    /* 背景渐变光晕 */
+    /* 背景漸變光暈 */
     .bg-aura {
       position: fixed;
       border-radius: 50%;
@@ -124,7 +124,7 @@ if (!$isAuthenticated) {
       -webkit-backdrop-filter: blur(20px);
     }
 
-    /* 头部 */
+    /* 頭部 */
     .login-card__header {
       text-align: center;
       margin-bottom: 2rem;
@@ -156,7 +156,7 @@ if (!$isAuthenticated) {
       font-weight: 400;
     }
 
-    /* 表单 */
+    /* 表單 */
     .login-form {
       display: flex;
       flex-direction: column;
@@ -214,7 +214,7 @@ if (!$isAuthenticated) {
       transform: scale(0.98);
     }
 
-    /* 错误提示 */
+    /* 錯誤提示 */
     .login-error {
       display: <?php echo $error !== '' ? 'flex' : 'none'; ?>;
       align-items: center;
@@ -237,7 +237,7 @@ if (!$isAuthenticated) {
       80% { transform: translateX(4px); }
     }
 
-    /* 响应式 */
+    /* 響應式 */
     @media (max-width: 480px) {
       .login-card {
         padding: 2rem 1.25rem;
@@ -294,7 +294,7 @@ if (!$isAuthenticated) {
     exit;
 }
 
-// 检测浏览器首选语言，用于预设 data-lang 属性
+// 檢測瀏覽器首選語言，用於預設 data-lang 屬性
 $acceptLang = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'en';
 $browserLang = strtolower(substr($acceptLang, 0, 2));
 $validLangs = ['en', 'zh', 'ja', 'ko'];
@@ -306,6 +306,20 @@ if (!in_array($browserLang, $validLangs, true)) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <!-- 主題初始化（防止首屏閃爍 FOUC）：於 body 渲染前先行套用主題 class -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t !== 'light' && t !== 'dark' && t !== 'system') { t = 'system'; }
+        var dark = (t === 'dark') ||
+          (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.add(dark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+
   <meta name="description" content="Live Translator — 实时语音翻译应用，基于 Gemini AI">
   <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)">
@@ -318,7 +332,7 @@ if (!in_array($browserLang, $validLangs, true)) {
   <!-- Inter font -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- CSS: ITCSS 顺序 (Settings → Generic → Elements → Components → Animations → Themes → Trumps) -->
+  <!-- CSS: ITCSS 順序 (Settings → Generic → Elements → Components → Animations → Themes → Trumps) -->
   <link rel="stylesheet" href="assets/css/variables.css">
   <link rel="stylesheet" href="assets/css/reset.css">
   <link rel="stylesheet" href="assets/css/layout.css">
@@ -327,13 +341,13 @@ if (!in_array($browserLang, $validLangs, true)) {
   <link rel="stylesheet" href="assets/css/themes.css">
   <link rel="stylesheet" href="assets/css/responsive.css">
 
-  <!-- Favicon (使用 emoji 作为简易 favicon) -->
+  <!-- Favicon (使用 emoji 作爲簡易 favicon) -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
 </head>
 <body>
 
   <!-- ============================================================
-       应用容器
+       應用容器
        ============================================================ -->
   <div class="app" id="app">
 
@@ -343,13 +357,13 @@ if (!in_array($browserLang, $validLangs, true)) {
     <header class="app__header">
       <div class="header__inner">
 
-        <!-- 控制区 -->
+        <!-- 控制區 -->
         <div class="header__controls">
 
-          <!-- 左侧：语言选择 + 静音检测 -->
+          <!-- 左側：語言選擇 + 靜音檢測 -->
           <div class="header__controls-left">
 
-            <!-- 目标语言选择 -->
+            <!-- 目標語言選擇 -->
             <div class="control-group">
               <label class="control-group__label" for="lang-select" data-i18n="targetLanguage">
                 <?php echo htmlspecialchars([
@@ -376,7 +390,7 @@ if (!in_array($browserLang, $validLangs, true)) {
               </div>
             </div>
 
-            <!-- 静音检测时间选择 -->
+            <!-- 靜音檢測時間選擇 -->
             <div class="control-group">
               <label class="control-group__label" for="pause-select" data-i18n="silenceDetection">
                 <?php echo htmlspecialchars([
@@ -403,10 +417,10 @@ if (!in_array($browserLang, $validLangs, true)) {
 
           </div>
 
-          <!-- 右侧：服务状态 + 主题切换 -->
+          <!-- 右側：服務狀態 + 主題切換 -->
           <div class="header__controls-right">
 
-            <!-- 服务状态指示灯 -->
+            <!-- 服務狀態指示燈 -->
             <div class="control-group">
               <label class="control-group__label" data-i18n="serviceStatus">
                 <?php echo htmlspecialchars([
@@ -429,7 +443,7 @@ if (!in_array($browserLang, $validLangs, true)) {
               </div>
             </div>
 
-            <!-- 主题切换 -->
+            <!-- 主題切換 -->
             <div class="theme-toggle" role="radiogroup" aria-label="Theme selector">
               <button class="theme-toggle__btn" id="theme-light" role="radio" aria-checked="false" aria-label="Light mode" title="Light">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -462,29 +476,29 @@ if (!in_array($browserLang, $validLangs, true)) {
     </header>
 
     <!-- ==========================================================
-         Main — 麦克风区域
+         Main — 麥克風區域
          ========================================================== -->
     <main class="app__main" id="main-section">
 
-      <!-- 错误提示容器 -->
+      <!-- 錯誤提示容器 -->
       <div class="main__error-container" id="error-container"></div>
 
-      <!-- 装饰性背景圆环 -->
+      <!-- 裝飾性背景圓環 -->
       <div class="main__decorative-circles" aria-hidden="true">
         <div class="decorative-circle decorative-circle--outer"></div>
         <div class="decorative-circle decorative-circle--inner"></div>
       </div>
 
-      <!-- 麦克风按钮区 -->
+      <!-- 麥克風按鈕區 -->
       <div class="main__mic-wrapper">
         <div class="mic-btn-wrapper interactive" id="mic-btn-wrapper" role="button" aria-label="Toggle microphone" tabindex="0">
 
-          <!-- 录制状态动画元素 -->
+          <!-- 錄製狀態動畫元素 -->
           <div class="mic-pulse-glow" id="mic-pulse-glow"></div>
           <div class="mic-ping-ring" id="mic-ping-ring"></div>
           <div class="mic-ripple-ring" id="mic-ripple-ring"></div>
 
-          <!-- 麦克风按钮 -->
+          <!-- 麥克風按鈕 -->
           <button class="mic-btn" id="mic-btn" aria-pressed="false">
             <svg class="mic-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
@@ -493,7 +507,7 @@ if (!in_array($browserLang, $validLangs, true)) {
             </svg>
           </button>
 
-          <!-- 状态标签 -->
+          <!-- 狀態標籤 -->
           <div class="mic-status mic-status--idle" id="mic-status">
             <?php echo htmlspecialchars([
                 'en' => 'Tap to Start',
@@ -508,12 +522,12 @@ if (!in_array($browserLang, $validLangs, true)) {
     </main>
 
     <!-- ==========================================================
-         Footer — 翻译输出区域
+         Footer — 翻譯輸出區域
          ========================================================== -->
     <footer class="app__footer">
       <div class="footer__inner">
 
-        <!-- 翻译状态栏 -->
+        <!-- 翻譯狀態欄 -->
         <div class="footer__header">
           <div class="footer__status">
             <span class="footer__status-dot" id="status-dot"></span>
@@ -527,7 +541,7 @@ if (!in_array($browserLang, $validLangs, true)) {
             </span>
           </div>
 
-          <!-- 翻译操作按钮（朗读 + 复制） -->
+          <!-- 翻譯操作按鈕（朗讀 + 複製） -->
           <div class="footer__actions" id="translation-actions" style="display:none;">
             <button class="btn btn--icon" id="speak-btn" aria-label="Read aloud" title="Read Aloud">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -545,7 +559,7 @@ if (!in_array($browserLang, $validLangs, true)) {
           </div>
         </div>
 
-        <!-- 翻译内容显示区 -->
+        <!-- 翻譯內容顯示區 -->
         <div class="footer__content" id="translation-content">
           <p class="translation-placeholder" id="footer-placeholder">
             <?php echo htmlspecialchars([
@@ -557,9 +571,9 @@ if (!in_array($browserLang, $validLangs, true)) {
           </p>
         </div>
 
-        <!-- 底部：Powered by + 历史按钮 -->
+        <!-- 底部：Powered by + 歷史按鈕 -->
         <div class="footer__bottom">
-          <span class="footer__powered-by">Powered by Gemini 3.1 Flash Lite. Designed by Lamsir.</span>
+          <span class="footer__powered-by">Powered by Gemini 3.5 Flash Lite. Designed by Lamsir.</span>
           <button class="btn btn--primary" id="history-btn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
@@ -583,30 +597,30 @@ if (!in_array($browserLang, $validLangs, true)) {
   </div><!-- /#app -->
 
   <!-- ============================================================
-       模态视窗容器
+       模態視窗容器
        ============================================================ -->
   <div id="modal-container"></div>
 
   <!-- ============================================================
-       SVG Sprite（图标集中管理）
+       SVG Sprite（圖標集中管理）
        ============================================================ -->
   <?php include 'assets/icons/sprite.svg'; ?>
 
   <!-- ============================================================
-       JavaScript（按依赖顺序加载）
+       JavaScript（按依賴順序加載）
        ============================================================ -->
-  <!-- 基础模块（无依赖） -->
+  <!-- 基礎模塊（無依賴） -->
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/theme.js"></script>
   <script src="assets/js/tts.js"></script>
   <script src="assets/js/history.js"></script>
 
-  <!-- 核心功能模块 -->
+  <!-- 核心功能模塊 -->
   <script src="assets/js/audio.js"></script>
   <script src="assets/js/translator.js"></script>
   <script src="assets/js/ui.js"></script>
 
-  <!-- 应用入口（依赖所有上述模块） -->
+  <!-- 應用入口（依賴所有上述模塊） -->
   <script src="assets/js/app.js"></script>
 
 </body>

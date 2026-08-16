@@ -1,6 +1,6 @@
 /* ============================================================
    reset.css — CSS Reset / Normalize
-   消除浏览器默认样式差异，建立一致的样式基准
+   消除瀏覽器默認樣式差異，建立一致的樣式基準
    ============================================================ */
 
 *,
@@ -85,23 +85,23 @@ table {
   border-spacing: 0;
 }
 
-/* 移除 textarea 默认 resize */
+/* 移除 textarea 默認 resize */
 textarea {
   resize: vertical;
 }
 
-/* 移除默认 fieldset 样式 */
+/* 移除默認 fieldset 樣式 */
 fieldset {
   border: none;
 }
 
-/* 统一 placeholder 样式 */
+/* 統一 placeholder 樣式 */
 ::placeholder {
   opacity: 1;
   color: inherit;
 }
 
-/* 隐藏默认的 search 输入框清除按钮样式差异 */
+/* 隱藏默認的 search 輸入框清除按鈕樣式差異 */
 input[type="search"]::-webkit-search-decoration,
 input[type="search"]::-webkit-search-cancel-button,
 input[type="search"]::-webkit-search-results-button,
@@ -109,7 +109,7 @@ input[type="search"]::-webkit-search-results-decoration {
   display: none;
 }
 
-/* 移除 summary 默认箭头 */
+/* 移除 summary 默認箭頭 */
 summary {
   list-style: none;
 }
@@ -118,13 +118,13 @@ summary::-webkit-details-marker {
   display: none;
 }
 
-/* 确保 dialog 元素在支持时正确显示 */
+/* 確保 dialog 元素在支持時正確顯示 */
 dialog {
   border: none;
   padding: 0;
 }
 
-/* 移除 iframe 默认边框 */
+/* 移除 iframe 默認邊框 */
 iframe {
   border: none;
 }

@@ -1,9 +1,9 @@
 /* ============================================================
-   layout.css — 基础布局与页面结构
-   页面级布局、header、footer、主内容区的结构与通用元素样式
+   layout.css — 基礎佈局與頁面結構
+   頁面級佈局、header、footer、主內容區的結構與通用元素樣式
    ============================================================ */
 
-/* ---- Body 基础 ---- */
+/* ---- Body 基礎 ---- */
 body {
   font-family: var(--font-sans);
   font-size: var(--text-base);
@@ -65,7 +65,7 @@ body {
   gap: var(--space-3);
 }
 
-/* ---- Main 主内容区（麦克风） ---- */
+/* ---- Main 主內容區（麥克風） ---- */
 .app__main {
   flex: 1;
   display: flex;
@@ -112,7 +112,7 @@ body {
   justify-content: center;
 }
 
-/* ---- Footer（翻译输出区） ---- */
+/* ---- Footer（翻譯輸出區） ---- */
 .app__footer {
   flex-shrink: 0;
   min-height: var(--footer-min-height);
@@ -199,7 +199,7 @@ body {
   flex-shrink: 0;
 }
 
-/* ---- 滚动条样式 ---- */
+/* ---- 滾動條樣式 ---- */
 .footer__content::-webkit-scrollbar,
 .modal__body::-webkit-scrollbar {
   width: 6px;

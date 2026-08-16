@@ -1,9 +1,9 @@
 /* ============================================================
-   themes.css — Light / Dark 主题变量切换
-   通过 .dark class 覆写 CSS 自定义属性实现深色模式
+   themes.css — Light / Dark 主題變量切換
+   通過 .dark class 覆寫 CSS 自定義屬性實現深色模式
    ============================================================ */
 
-/* ---- System 主题：跟随系统偏好 ---- */
+/* ---- System 主題：跟隨系統偏好 ---- */
 @media (prefers-color-scheme: dark) {
   :root.system-theme,
   :root:not(.light):not(.dark) {
@@ -37,7 +37,7 @@
   }
 }
 
-/* ---- 显式 Dark 主题 ---- */
+/* ---- 顯式 Dark 主題 ---- */
 .dark {
   --color-bg: #020617;
   --color-bg-card: rgba(15, 23, 42, 0.60);

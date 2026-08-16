@@ -1,17 +1,17 @@
 /**
- * audio.js — 语音录制、静音检测、动态噪音校准
+ * audio.js — 語音錄製、靜音檢測、動態噪音校準
  *
- * 使用 MediaRecorder + AudioContext + AnalyserNode 实现：
- * - 麦克风权限请求与录音
- * - RMS 音量实时分析（60fps）
- * - 动态噪音校准（启动后 500ms 采样）
- * - 静音检测 + 自动分段翻译触发
+ * 使用 MediaRecorder + AudioContext + AnalyserNode 實現：
+ * - 麥克風權限請求與錄音
+ * - RMS 音量實時分析（60fps）
+ * - 動態噪音校準（啓動後 500ms 採樣）
+ * - 靜音檢測 + 自動分段翻譯觸發
  */
 
 const AudioModule = (function () {
   'use strict';
 
-  // ---- 私有变量 ----
+  // ---- 私有變量 ----
 
   /** @type {AudioContext|null} */
   let audioContext = null;
@@ -25,56 +25,56 @@ const AudioModule = (function () {
   /** @type {MediaStream|null} */
   let stream = null;
 
-  /** @type {Blob[]} 当前录音片段的音频数据块 */
+  /** @type {Blob[]} 當前錄音片段的音頻數據塊 */
   let audioChunks = [];
 
-  /** @type {number|null} 静音定时器 ID */
+  /** @type {number|null} 靜音定時器 ID */
   let silenceTimer = null;
 
   /** @type {number|null} requestAnimationFrame ID */
   let rafId = null;
 
-  /** @type {boolean} 当前是否处于录音状态 */
+  /** @type {boolean} 當前是否處於錄音狀態 */
   let isRecording = false;
 
-  /** @type {boolean} 当前片段中是否有语音活动 */
+  /** @type {boolean} 當前片段中是否有語音活動 */
   let hasSpoken = false;
 
-  // ---- 动态噪音校准 ----
+  // ---- 動態噪音校準 ----
 
-  /** @type {number} 噪音基准阈值 */
+  /** @type {number} 噪音基準閾值 */
   let baselineNoise = 0.015;
 
-  /** @type {boolean} 是否正在校准中 */
+  /** @type {boolean} 是否正在校準中 */
   let isCalibrating = false;
 
-  /** @type {number[]} 校准期间的 RMS 采样 */
+  /** @type {number[]} 校準期間的 RMS 採樣 */
   let calibrationFrames = [];
 
-  /** @type {number} 校准开始时间戳 */
+  /** @type {number} 校準開始時間戳 */
   let calibrationStartTime = 0;
 
-  /** @type {number} 静音检测暂停时间（秒） */
+  /** @type {number} 靜音檢測暫停時間（秒） */
   let pauseTime = 1.5;
 
-  // ---- 回调函数 ----
+  // ---- 回調函數 ----
 
-  /** @type {function(Blob):void|null} 当音频片段就绪时的回调 */
+  /** @type {function(Blob):void|null} 當音頻片段就緒時的回調 */
   let onAudioReady = null;
 
-  /** @type {function(string):void|null} 状态变更回调 */
+  /** @type {function(string):void|null} 狀態變更回調 */
   let onStatusChange = null;
 
   // ============================================================
-  // 公开方法
+  // 公開方法
   // ============================================================
 
   /**
-   * 开始录音
-   * @param {Object} options - 配置选项
-   * @param {number} [options.pauseTime=1.5] - 静音暂停时间（秒）
-   * @param {function(Blob):void} [options.onAudioReady] - 音频片段就绪回调
-   * @param {function(string):void} [options.onStatusChange] - 状态变更回调 ('calibrating'|'active'|'idle'|'error')
+   * 開始錄音
+   * @param {Object} options - 配置選項
+   * @param {number} [options.pauseTime=1.5] - 靜音暫停時間（秒）
+   * @param {function(Blob):void} [options.onAudioReady] - 音頻片段就緒回調
+   * @param {function(string):void} [options.onStatusChange] - 狀態變更回調 ('calibrating'|'active'|'idle'|'error')
    * @returns {Promise<void>}
    */
   async function start(options) {
@@ -85,7 +85,7 @@ const AudioModule = (function () {
     }
 
     try {
-      // 请求麦克风权限
+      // 請求麥克風權限
       stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
@@ -94,7 +94,7 @@ const AudioModule = (function () {
         }
       });
 
-      // 创建 AudioContext 和分析器
+      // 創建 AudioContext 和分析器
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       audioContext = new AudioCtx();
       const source = audioContext.createMediaStreamSource(stream);
@@ -102,19 +102,19 @@ const AudioModule = (function () {
       analyser.fftSize = 2048;
       source.connect(analyser);
 
-      // 开始噪音校准
+      // 開始噪音校準
       isCalibrating = true;
       calibrationFrames = [];
       calibrationStartTime = Date.now();
       _notifyStatus('calibrating');
 
-      // 启动 MediaRecorder
+      // 啓動 MediaRecorder
       _startMediaRecorder(stream);
 
       isRecording = true;
       hasSpoken = false;
 
-      // 开始音频监控
+      // 開始音頻監控
       _monitorAudio();
     } catch (err) {
       console.error('Error accessing microphone:', err);
@@ -124,7 +124,7 @@ const AudioModule = (function () {
   }
 
   /**
-   * 停止录音，清理所有资源
+   * 停止錄音，清理所有資源
    */
   function stop() {
     isRecording = false;
@@ -133,7 +133,7 @@ const AudioModule = (function () {
   }
 
   /**
-   * 设置静音暂停时间
+   * 設置靜音暫停時間
    * @param {number} seconds
    */
   function setPauseTime(seconds) {
@@ -141,7 +141,7 @@ const AudioModule = (function () {
   }
 
   /**
-   * 检查是否正在录音
+   * 檢查是否正在錄音
    * @returns {boolean}
    */
   function isActive() {
@@ -153,7 +153,7 @@ const AudioModule = (function () {
   // ============================================================
 
   /**
-   * 启动 MediaRecorder
+   * 啓動 MediaRecorder
    * @param {MediaStream} mediaStream
    */
   function _startMediaRecorder(mediaStream) {
@@ -176,7 +176,7 @@ const AudioModule = (function () {
 
     mediaRecorder.onstop = function () {
       if (audioChunks.length === 0) {
-        // 无数据，如果仍在录音则重启
+        // 無數據，如果仍在錄音則重啓
         if (isRecording && stream) {
           _startMediaRecorder(stream);
         }
@@ -190,7 +190,7 @@ const AudioModule = (function () {
       }
       hasSpoken = false;
 
-      // 如果仍在录音，自动重启
+      // 如果仍在錄音，自動重啓
       if (isRecording && stream) {
         _startMediaRecorder(stream);
       }
@@ -200,7 +200,7 @@ const AudioModule = (function () {
   }
 
   /**
-   * 清理所有音频资源
+   * 清理所有音頻資源
    */
   function _cleanup() {
     if (rafId !== null) {
@@ -233,7 +233,7 @@ const AudioModule = (function () {
   }
 
   /**
-   * 实时音频监控（60fps）
+   * 實時音頻監控（60fps）
    */
   function _monitorAudio() {
     if (!analyser) return;
@@ -246,7 +246,7 @@ const AudioModule = (function () {
 
       analyser.getByteTimeDomainData(dataArray);
 
-      // 计算 RMS
+      // 計算 RMS
       var sum = 0;
       for (var i = 0; i < bufferLength; i++) {
         var amplitude = (dataArray[i] / 128.0) - 1.0;
@@ -254,12 +254,12 @@ const AudioModule = (function () {
       }
       var rms = Math.sqrt(sum / bufferLength);
 
-      // ---- 校准阶段 ----
+      // ---- 校準階段 ----
       if (isCalibrating) {
         if (Date.now() - calibrationStartTime < 500) {
           calibrationFrames.push(rms);
         } else {
-          // 校准完成：动态阈值 = avg * 5.0，最小 0.04
+          // 校準完成：動態閾值 = avg * 5.0，最小 0.04
           var avg = calibrationFrames.length > 0
             ? calibrationFrames.reduce(function (a, b) { return a + b; }, 0) / calibrationFrames.length
             : 0.015;
@@ -271,18 +271,18 @@ const AudioModule = (function () {
         return;
       }
 
-      // ---- 静音检测 ----
+      // ---- 靜音檢測 ----
       if (rms > baselineNoise) {
-        // 检测到语音
+        // 檢測到語音
         hasSpoken = true;
         if (silenceTimer !== null) {
           clearTimeout(silenceTimer);
           silenceTimer = null;
         }
       } else if (hasSpoken && silenceTimer === null) {
-        // 语音结束后开始静音计时
+        // 語音結束後開始靜音計時
         silenceTimer = setTimeout(function () {
-          // 静音时间到，停止当前录音片段（触发 onstop → 发送翻译 → 重启）
+          // 靜音時間到，停止當前錄音片段（觸發 onstop → 發送翻譯 → 重啓）
           if (mediaRecorder && mediaRecorder.state === 'recording') {
             mediaRecorder.stop();
           }
@@ -297,7 +297,7 @@ const AudioModule = (function () {
   }
 
   /**
-   * 通知状态变更
+   * 通知狀態變更
    * @param {string} status
    */
   function _notifyStatus(status) {
@@ -306,7 +306,7 @@ const AudioModule = (function () {
     }
   }
 
-  // ---- 公开 API ----
+  // ---- 公開 API ----
   return {
     start: start,
     stop: stop,

@@ -1,14 +1,14 @@
 /**
- * i18n.js — 国际化文字映射
+ * i18n.js — 國際化文字映射
  *
- * 提供英文、繁体中文、日文、韩文四种 UI 语言的翻译。
- * 根据 navigator.language 自动选择最佳匹配。
+ * 提供英文、繁體中文、日文、韓文四種 UI 語言的翻譯。
+ * 根據 navigator.language 自動選擇最佳匹配。
  */
 
 const I18nModule = (function () {
   'use strict';
 
-  /** @type {Record<string, Record<string, string>>} 所有语言的翻译字典 */
+  /** @type {Record<string, Record<string, string>>} 所有語言的翻譯字典 */
   const translations = {
     en: {
       targetLanguage: 'Target Language',
@@ -180,12 +180,12 @@ const I18nModule = (function () {
     }
   };
 
-  /** @type {string} 当前语言代码 */
+  /** @type {string} 當前語言代碼 */
   let currentLang = 'en';
 
   /**
-   * 初始化 i18n 模块，自动检测浏览器语言
-   * @returns {string} 检测到的语言代码
+   * 初始化 i18n 模塊，自動檢測瀏覽器語言
+   * @returns {string} 檢測到的語言代碼
    */
   function init() {
     const browserLang = (navigator.language || 'en').split('-')[0].toLowerCase();
@@ -198,9 +198,9 @@ const I18nModule = (function () {
   }
 
   /**
-   * 获取翻译字符串
-   * @param {string} key - 翻译键名
-   * @returns {string} 翻译后的字符串，如果找不到则返回 key 本身
+   * 獲取翻譯字符串
+   * @param {string} key - 翻譯鍵名
+   * @returns {string} 翻譯後的字符串，如果找不到則返回 key 本身
    */
   function t(key) {
     if (translations[currentLang] && translations[currentLang][key]) {
@@ -213,8 +213,8 @@ const I18nModule = (function () {
   }
 
   /**
-   * 设置当前语言
-   * @param {string} lang - 语言代码 ('en', 'zh', 'ja', 'ko')
+   * 設置當前語言
+   * @param {string} lang - 語言代碼 ('en', 'zh', 'ja', 'ko')
    */
   function setLang(lang) {
     if (translations[lang]) {
@@ -223,14 +223,14 @@ const I18nModule = (function () {
   }
 
   /**
-   * 获取当前语言代码
+   * 獲取當前語言代碼
    * @returns {string}
    */
   function getLang() {
     return currentLang;
   }
 
-  // ---- 公开 API ----
+  // ---- 公開 API ----
   return {
     init: init,
     t: t,

@@ -1,6 +1,6 @@
 /* ============================================================
-   responsive.css — 响应式断点
-   适配桌面、平板、手机等不同屏幕尺寸
+   responsive.css — 響應式斷點
+   適配桌面、平板、手機等不同屏幕尺寸
    ============================================================ */
 
 /* ---- 平板及以下（≤ 1024px） ---- */
@@ -35,7 +35,7 @@
   }
 }
 
-/* ---- 手机横屏 / 小平板（≤ 768px） ---- */
+/* ---- 手機橫屏 / 小平板（≤ 768px） ---- */
 @media (max-width: 768px) {
   :root {
     --footer-min-height: 35vh;
@@ -54,7 +54,7 @@
   }
 
   .header__controls-right {
-    display: none; /* 手机上隐藏 theme toggle，改用其他入口 */
+    display: none; /* 手機上隱藏 theme toggle，改用其他入口 */
   }
 
   .mic-btn {
@@ -114,7 +114,7 @@
   }
 }
 
-/* ---- 小手机（≤ 480px） ---- */
+/* ---- 小手機（≤ 480px） ---- */
 @media (max-width: 480px) {
   :root {
     --footer-min-height: 30vh;
@@ -175,7 +175,7 @@
   }
 }
 
-/* ---- 手机横屏（≤ 768px 且 orientation: landscape） ---- */
+/* ---- 手機橫屏（≤ 768px 且 orientation: landscape） ---- */
 @media (max-width: 768px) and (orientation: landscape) {
   :root {
     --footer-min-height: 50vh;

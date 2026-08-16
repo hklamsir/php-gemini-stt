@@ -41,6 +41,7 @@
 
 - PHP 8.1+（需 `curl` 擴充功能）
 - 一個有效的 Google Gemini API Key
+- **Gemini 模型名稱**：`api/config.php` 的 `FALLBACK_MODELS` 預設為 `gemini-3.x` 系列佔位名稱，**並非真實可用模型**。部署前請將其替換為你 API Key 實際可存取的模型 ID（如 `gemini-1.5-flash`、`gemini-2.0-flash` 等），否則所有請求都會收到 4xx 而失敗。前端頁尾顯示的模型名稱（`index.php`）應與主力模型 `FALLBACK_MODELS[0]` 保持一致。
 - 可對外連網的 PHP 主機（用於呼叫 Gemini API）
 
 ## 部署步驟

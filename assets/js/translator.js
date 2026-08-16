@@ -1,48 +1,40 @@
 /**
- * translator.js — 翻译请求与响应处理
+ * translator.js — 翻譯請求與響應處理
  *
- * 将音频 Blob 转为 Base64，发送 POST 请求至 PHP 翻译端点，
+ * 將音頻 Blob 轉爲 Base64，發送 POST 請求至 PHP 翻譯端點，
  * 解析返回的「原文：... 譯文：...」格式文本。
  */
 
 const TranslatorModule = (function () {
   'use strict';
 
-  /** @type {string} 翻译 API 端点 URL */
+  /** @type {string} 翻譯 API 端點 URL */
   var API_URL = 'api/translate.php';
 
-  /** @type {string} 当前积累的翻译原文（用于在翻译失败时回退） */
-  var previousTranslation = '';
+  // ---- 回調函數 ----
 
-  // ---- 回调函数 ----
-
-  /** @type {function(string):void|null} 翻译进行中回调（用于串流，但当前为非串流模式） */
-  var onProgress = null;
-
-  /** @type {function(Object):void|null} 翻译完成回调 */
+  /** @type {function(Object):void|null} 翻譯完成回調 */
   var onComplete = null;
 
-  /** @type {function(string):void|null} 翻译错误回调 */
+  /** @type {function(string):void|null} 翻譯錯誤回調 */
   var onError = null;
 
   // ============================================================
-  // 公开方法
+  // 公開方法
   // ============================================================
 
   /**
-   * 发送音频数据进行翻译
-   * @param {Blob} audioBlob - WebM 格式的音频数据
-   * @param {string} targetLanguage - 目标语言
-   * @param {Object} options - 选项
-   * @param {function(Object):void} [options.onComplete] - 完成回调，参数 { original, translated, raw }
-   * @param {function(string):void} [options.onError] - 错误回调，参数 errorMessage
-   * @param {function(string):void} [options.onProgress] - 进度回调（预留）
+   * 發送音頻數據進行翻譯
+   * @param {Blob} audioBlob - WebM 格式的音頻數據
+   * @param {string} targetLanguage - 目標語言
+   * @param {Object} options - 選項
+   * @param {function(Object):void} [options.onComplete] - 完成回調，參數 { original, translated, raw }
+   * @param {function(string):void} [options.onError] - 錯誤回調，參數 errorMessage
    */
   function send(audioBlob, targetLanguage, options) {
     if (options) {
       onComplete = options.onComplete || null;
       onError = options.onError || null;
-      onProgress = options.onProgress || null;
     }
 
     var reader = new FileReader();
@@ -65,7 +57,7 @@ const TranslatorModule = (function () {
   }
 
   /**
-   * 解析翻译结果的原文/译文
+   * 解析翻譯結果的原文/譯文
    * @param {string} text - Gemini 返回的原始文本
    * @returns {{ original: string, translated: string, isValid: boolean }}
    */
@@ -77,7 +69,7 @@ const TranslatorModule = (function () {
     var originalMatch = text.match(/原文[：:]\s*([\s\S]*?)(?=譯文[：:]|訳文[：:]|번역문[：:]|Translated[：:]|$)/);
     var translatedMatch = text.match(/(?:譯文|訳文|번역문|Translated)[：:]\s*([\s\S]*)/);
 
-    // 如果格式不符合预期，使用降级策略
+    // 如果格式不符合預期，使用降級策略
     if (!originalMatch && !translatedMatch) {
       var cleanText = text.replace(/原文[：:]/g, '').replace(/譯文[：:]/g, '').replace(/訳文[：:]/g, '').replace(/번역문[：:]/g, '').trim();
       return {
@@ -102,9 +94,9 @@ const TranslatorModule = (function () {
   // ============================================================
 
   /**
-   * 发送 POST 请求到翻译端点
-   * @param {string} base64data - Base64 编码的音频
-   * @param {string} targetLanguage - 目标语言
+   * 發送 POST 請求到翻譯端點
+   * @param {string} base64data - Base64 編碼的音頻
+   * @param {string} targetLanguage - 目標語言
    */
   function _sendRequest(base64data, targetLanguage) {
     var xhr = new XMLHttpRequest();
@@ -124,14 +116,13 @@ const TranslatorModule = (function () {
 
           var rawText = response.text || '';
 
-          // 空响应表示噪音/静音
+          // 空響應表示噪音/靜音
           if (!rawText.trim()) {
             if (onComplete) onComplete({ original: '', translated: '', raw: '', isValid: false });
             return;
           }
 
           var parsed = parseTranslation(rawText);
-          previousTranslation = rawText;
 
           if (onComplete) {
             onComplete({
@@ -145,7 +136,7 @@ const TranslatorModule = (function () {
           if (onError) onError('Failed to parse API response.');
         }
       } else {
-        // 尝试解析错误详情
+        // 嘗試解析錯誤詳情
         var errorMsg = 'Translation API failed (HTTP ' + xhr.status + ')';
         try {
           var errResponse = JSON.parse(xhr.responseText);
@@ -172,7 +163,7 @@ const TranslatorModule = (function () {
     }));
   }
 
-  // ---- 公开 API ----
+  // ---- 公開 API ----
   return {
     send: send,
     parseTranslation: parseTranslation

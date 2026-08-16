@@ -1,18 +1,18 @@
 /**
- * tts.js — 文字转语音（TTS）
+ * tts.js — 文字轉語音（TTS）
  *
- * 使用 Web Speech API (window.speechSynthesis) 实现文字朗读。
- * 根据目标语言自动匹配最佳语音。
+ * 使用 Web Speech API (window.speechSynthesis) 實現文字朗讀。
+ * 根據目標語言自動匹配最佳語音。
  */
 
 const TTSModule = (function () {
   'use strict';
 
-  /** @type {SpeechSynthesisVoice[]} 可用语音列表 */
+  /** @type {SpeechSynthesisVoice[]} 可用語音列表 */
   let voices = [];
 
   /**
-   * 初始化 TTS 模块，获取可用语音列表
+   * 初始化 TTS 模塊，獲取可用語音列表
    */
   function init() {
     voices = window.speechSynthesis.getVoices();
@@ -22,9 +22,9 @@ const TTSModule = (function () {
   }
 
   /**
-   * 根据目标语言获取对应的语言代码列表
-   * @param {string} targetLanguage - 目标语言名称
-   * @returns {string[]} 对应的 BCP 47 语言代码数组
+   * 根據目標語言獲取對應的語言代碼列表
+   * @param {string} targetLanguage - 目標語言名稱
+   * @returns {string[]} 對應的 BCP 47 語言代碼數組
    */
   function getLanguageCodes(targetLanguage) {
     switch (targetLanguage) {
@@ -50,22 +50,22 @@ const TTSModule = (function () {
   }
 
   /**
-   * 朗读文字
-   * @param {string} text - 要朗读的文字
-   * @param {string} language - 目标语言（如 '繁體中文', 'English' 等）
+   * 朗讀文字
+   * @param {string} text - 要朗讀的文字
+   * @param {string} language - 目標語言（如 '繁體中文', 'English' 等）
    */
   function speak(text, language) {
     if (!text || !window.speechSynthesis) {
       return;
     }
 
-    // 取消当前正在朗读的内容
+    // 取消當前正在朗讀的內容
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
     const targetCodes = getLanguageCodes(language);
 
-    // 尝试匹配最佳语音
+    // 嘗試匹配最佳語音
     let selectedVoice = null;
     if (voices.length > 0) {
       for (const code of targetCodes) {
@@ -86,7 +86,7 @@ const TTSModule = (function () {
     window.speechSynthesis.speak(utterance);
   }
 
-  // ---- 公开 API ----
+  // ---- 公開 API ----
   return {
     init: init,
     speak: speak

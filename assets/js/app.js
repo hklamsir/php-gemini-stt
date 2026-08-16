@@ -1,18 +1,18 @@
 /**
- * app.js — 应用初始化、状态管理与事件绑定
+ * app.js — 應用初始化、狀態管理與事件綁定
  *
- * 作为应用主入口，负责：
- * - 初始化所有子模块
- * - 管理全局应用状态
- * - 协调各模块之间的数据流
- * - 绑定顶层 UI 事件
+ * 作爲應用主入口，負責：
+ * - 初始化所有子模塊
+ * - 管理全局應用狀態
+ * - 協調各模塊之間的數據流
+ * - 綁定頂層 UI 事件
  */
 
 const AppModule = (function () {
   'use strict';
 
   // ============================================================
-  // 应用状态
+  // 應用狀態
   // ============================================================
 
   var state = {
@@ -33,31 +33,31 @@ const AppModule = (function () {
   // ============================================================
 
   /**
-   * 应用入口：初始化所有模块并绑定事件
+   * 應用入口：初始化所有模塊並綁定事件
    */
   function init() {
-    // 1. 初始化主题
+    // 1. 初始化主題
     ThemeModule.init();
 
-    // 2. 初始化国际化
+    // 2. 初始化國際化
     I18nModule.init();
 
     // 3. 初始化 TTS
     TTSModule.init();
 
-    // 4. 初始化 UI（缓存 DOM、绑定基础事件）
+    // 4. 初始化 UI（緩存 DOM、綁定基礎事件）
     UIModule.init();
 
-    // 5. 绑定顶层事件
+    // 5. 綁定頂層事件
     _bindEvents();
 
-    // 6. 设置初始 UI 状态
+    // 6. 設置初始 UI 狀態
     UIModule.showPlaceholder(I18nModule.t('waiting'));
     UIModule.updateMicButton('idle', I18nModule.t('tapToStart'));
     UIModule.updateServiceStatus('ready');
     UIModule.updateTranslationStatus('idle');
 
-    // 7. 设置语言选择初始值
+    // 7. 設置語言選擇初始值
     var langSelect = document.getElementById('lang-select');
     if (langSelect) {
       langSelect.value = state.targetLanguage;
@@ -67,17 +67,17 @@ const AppModule = (function () {
       pauseSelect.value = String(state.pauseTime);
     }
 
-    // 8. 加载历史记录计数
+    // 8. 加載歷史記錄計數
     _updateHistoryBadge();
   }
 
   // ============================================================
-  // 公开方法
+  // 公開方法
   // ============================================================
 
   /**
-   * 获取当前状态
-   * @param {string} key - 状态键名，可选，不传则返回完整状态
+   * 獲取當前狀態
+   * @param {string} key - 狀態鍵名，可選，不傳則返回完整狀態
    * @returns {*}
    */
   function getState(key) {
@@ -88,25 +88,25 @@ const AppModule = (function () {
   }
 
   /**
-   * 设置状态并通知相关 UI 更新
+   * 設置狀態並通知相關 UI 更新
    * @param {string} key
    * @param {*} value
    */
   function setState(key, value) {
     state[key] = value;
 
-    // 触发自定义事件供其他模块监听（如需）
+    // 觸發自定義事件供其他模塊監聽（如需）
     document.dispatchEvent(new CustomEvent('app:statechange', {
       detail: { key: key, value: value }
     }));
   }
 
   // ============================================================
-  // 私有方法：事件绑定
+  // 私有方法：事件綁定
   // ============================================================
 
   function _bindEvents() {
-    // ---- 麦克风按钮 ----
+    // ---- 麥克風按鈕 ----
     var micBtnWrapper = document.getElementById('mic-btn-wrapper');
     if (micBtnWrapper) {
       micBtnWrapper.addEventListener('click', function () {
@@ -118,7 +118,7 @@ const AppModule = (function () {
       });
     }
 
-    // ---- 语言选择 ----
+    // ---- 語言選擇 ----
     var langSelect = document.getElementById('lang-select');
     if (langSelect) {
       langSelect.addEventListener('change', function () {
@@ -126,7 +126,7 @@ const AppModule = (function () {
       });
     }
 
-    // ---- 静音时间选择 ----
+    // ---- 靜音時間選擇 ----
     var pauseSelect = document.getElementById('pause-select');
     if (pauseSelect) {
       pauseSelect.addEventListener('change', function () {
@@ -136,7 +136,7 @@ const AppModule = (function () {
       });
     }
 
-    // ---- 历史按钮 ----
+    // ---- 歷史按鈕 ----
     var historyBtn = document.getElementById('history-btn');
     if (historyBtn) {
       historyBtn.addEventListener('click', function () {
@@ -144,7 +144,7 @@ const AppModule = (function () {
       });
     }
 
-    // ---- 朗读按钮 ----
+    // ---- 朗讀按鈕 ----
     var speakBtn = document.getElementById('speak-btn');
     if (speakBtn) {
       speakBtn.addEventListener('click', function () {
@@ -154,7 +154,7 @@ const AppModule = (function () {
       });
     }
 
-    // ---- 复制按钮 ----
+    // ---- 複製按鈕 ----
     var copyBtn = document.getElementById('copy-btn');
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
@@ -169,7 +169,7 @@ const AppModule = (function () {
       });
     }
 
-    // ---- 主题切换按钮 ----
+    // ---- 主題切換按鈕 ----
     var themeLight = document.getElementById('theme-light');
     var themeDark = document.getElementById('theme-dark');
     var themeSystem = document.getElementById('theme-system');
@@ -193,18 +193,18 @@ const AppModule = (function () {
       });
     }
 
-    // 初始化主题按钮状态
+    // 初始化主題按鈕狀態
     _updateThemeButtons(ThemeModule.get());
 
-    // ---- 键盘快捷键 ----
+    // ---- 鍵盤快捷鍵 ----
     document.addEventListener('keydown', function (e) {
-      // ESC: 如果历史模态视窗打开则关闭
-      // (已在 ui.js 中处理)
+      // ESC: 如果歷史模態視窗打開則關閉
+      // (已在 ui.js 中處理)
     });
   }
 
   // ============================================================
-  // 私有方法：录音控制
+  // 私有方法：錄音控制
   // ============================================================
 
   function _startRecording() {
@@ -263,11 +263,11 @@ const AppModule = (function () {
   }
 
   // ============================================================
-  // 私有方法：翻译处理
+  // 私有方法：翻譯處理
   // ============================================================
 
   /**
-   * 处理音频片段就绪
+   * 處理音頻片段就緒
    * @param {Blob} audioBlob
    */
   function _handleAudioReady(audioBlob) {
@@ -280,10 +280,10 @@ const AppModule = (function () {
         UIModule.updateTranslationStatus('idle');
 
         if (result.isValid) {
-          // 保存到历史
+          // 保存到歷史
           HistoryModule.add(result.raw, state.targetLanguage);
 
-          // 更新当前翻译
+          // 更新當前翻譯
           setState('currentTranslation', result.raw);
           setState('currentOriginal', result.original);
           setState('currentTranslated', result.translated);
@@ -292,13 +292,13 @@ const AppModule = (function () {
           // 更新 UI
           UIModule.updateTranslation(result.raw, result.original, result.translated, true);
 
-          // 显示操作按钮
+          // 顯示操作按鈕
           _showTranslationActions(true);
 
-          // 更新历史徽章
+          // 更新歷史徽章
           _updateHistoryBadge();
         }
-        // 无效翻译（噪音）不更新 UI
+        // 無效翻譯（噪音）不更新 UI
       },
       onError: function (errorMsg) {
         setState('isTranslating', false);
@@ -307,7 +307,7 @@ const AppModule = (function () {
         UIModule.showError(errorMsg);
         UIModule.updateServiceStatus('error');
 
-        // 3 秒后自动隐藏错误
+        // 5 秒後自動隱藏錯誤
         setTimeout(function () {
           if (state.error === errorMsg) {
             setState('error', null);
@@ -322,7 +322,7 @@ const AppModule = (function () {
   }
 
   // ============================================================
-  // 私有方法：历史记录
+  // 私有方法：歷史記錄
   // ============================================================
 
   function _openHistory() {
@@ -367,7 +367,7 @@ const AppModule = (function () {
     var count = HistoryModule.count();
     var historyBtn = document.getElementById('history-btn');
     if (historyBtn) {
-      // 在按钮文字后追加计数
+      // 在按鈕文字後追加計數
       var span = historyBtn.querySelector('.history-count');
       if (!span) {
         span = document.createElement('span');
@@ -379,7 +379,7 @@ const AppModule = (function () {
   }
 
   // ============================================================
-  // 私有方法：UI 辅助
+  // 私有方法：UI 輔助
   // ============================================================
 
   function _showTranslationActions(show) {
@@ -403,7 +403,7 @@ const AppModule = (function () {
     if (activeTheme === 'system' && system) system.classList.add('theme-toggle__btn--active');
   }
 
-  // ---- 公开 API ----
+  // ---- 公開 API ----
   return {
     init: init,
     getState: getState,
@@ -412,7 +412,7 @@ const AppModule = (function () {
 })();
 
 // ============================================================
-// DOMContentLoaded 启动应用
+// DOMContentLoaded 啓動應用
 // ============================================================
 
 document.addEventListener('DOMContentLoaded', function () {

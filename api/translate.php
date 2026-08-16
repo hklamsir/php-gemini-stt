@@ -1,12 +1,12 @@
 <?php
 /**
- * Live Translator — 翻译 API 端点
+ * Live Translator — 翻譯 API 端點
  *
- * 接收前端 POST 的音频 Base64 数据，转发至 Gemini API 进行语音识别与翻译，
- * 返回翻译结果。
+ * 接收前端 POST 的音頻 Base64 數據，轉發至 Gemini API 進行語音識別與翻譯，
+ * 返回翻譯結果。
  *
- * 请求格式：POST JSON { audioBase64: string, targetLanguage: string }
- * 响应格式：JSON { text: string } 或 { error: string }
+ * 請求格式：POST JSON { audioBase64: string, targetLanguage: string }
+ * 響應格式：JSON { text: string } 或 { error: string }
  *
  * @package LiveTranslator
  */
@@ -14,12 +14,12 @@
 require_once __DIR__ . '/config.php';
 
 // ============================================================
-// Fallback 状态管理函数
+// Fallback 狀態管理函數
 // ============================================================
 
 /**
- * 读取 fallback 状态文件
- * @return array 状态数组
+ * 讀取 fallback 狀態文件
+ * @return array 狀態數組
  */
 function read_fallback_state(): array
 {
@@ -70,9 +70,9 @@ function read_fallback_state(): array
 }
 
 /**
- * 写入 fallback 状态文件
- * @param array $state 状态数组
- * @return bool 是否写入成功
+ * 寫入 fallback 狀態文件
+ * @param array $state 狀態數組
+ * @return bool 是否寫入成功
  */
 function write_fallback_state(array $state): bool
 {
@@ -96,8 +96,8 @@ function write_fallback_state(array $state): bool
 }
 
 /**
- * 获取下一个可用模型的索引
- * @param array $state 当前状态
+ * 獲取下一個可用模型的索引
+ * @param array $state 當前狀態
  * @return int|null 可用模型索引，null 表示全部不可用
  */
 function get_available_model_index(array $state): ?int
@@ -106,12 +106,12 @@ function get_available_model_index(array $state): ?int
     $startIndex = $state['active_model_index'];
     $modelCount = count(FALLBACK_MODELS);
 
-    // 检查是否需要恢复到主力模型
+    // 檢查是否需要恢復到主力模型
     if ($state['primary_restore_at'] !== null && $now >= $state['primary_restore_at']) {
         return 0;
     }
 
-    // 从当前索引开始查找
+    // 從當前索引開始查找
     for ($i = $startIndex; $i < $modelCount; $i++) {
         $model = FALLBACK_MODELS[$i];
         $blockedUntil = $state['blocked_until'][$model] ?? null;
@@ -120,7 +120,7 @@ function get_available_model_index(array $state): ?int
         }
     }
 
-    // 从开头继续查找
+    // 從開頭繼續查找
     for ($i = 0; $i < $startIndex; $i++) {
         $model = FALLBACK_MODELS[$i];
         $blockedUntil = $state['blocked_until'][$model] ?? null;
@@ -133,7 +133,7 @@ function get_available_model_index(array $state): ?int
 }
 
 /**
- * 判断 429 错误是否为每日配额（RPD）耗尽
+ * 判斷 429 錯誤是否爲每日配額（RPD）耗盡
  */
 function is_rpd_error(string $responseBody): bool
 {
@@ -148,10 +148,28 @@ function is_rpd_error(string $responseBody): bool
 }
 
 /**
- * 调用 Gemini API
+ * 退避等待（指數退避 + 隨機抖動）
+ *
+ * 在每次重試前加入隨機抖動，可避免多個並發請求在失敗後於同一時刻同步重試
+ * （「驚羣效應」），降低對 Gemini 配額的瞬時衝擊並減少彼此覆寫 fallback 狀態。
+ *
+ * @param int $seconds 基礎等待秒數（建議已為指數增長值）
+ */
+function backoff_sleep(int $seconds): void
+{
+    $seconds = max(0, (int)$seconds);
+    if ($seconds <= 0) {
+        return;
+    }
+    $jitter = random_int(0, max(1, (int)($seconds / 2)));
+    @sleep($seconds + $jitter);
+}
+
+/**
+ * 調用 Gemini API
  * @param string $model 模型名
- * @param array $requestBody 请求体
- * @param int $timeout cURL 超时秒数
+ * @param array $requestBody 請求體
+ * @param int $timeout cURL 超時秒數
  * @return array { http_code, body, curl_error, curl_errno }
  */
 function call_gemini_api(string $model, array $requestBody, int $timeout): array
@@ -192,22 +210,45 @@ function call_gemini_api(string $model, array $requestBody, int $timeout): array
 }
 
 // ============================================================
-// CORS 与内容类型标头
+// CORS 與內容類型標頭
 // ============================================================
 
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
+
+// 僅允許同源訪問：防止任意第三方網站跨域盜用付費 API。
+// 同源請求瀏覽器會自動攜帶登入 Cookie；跨域請求因 Origin 不符而拿不到允許標頭。
+$allowedOrigin = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '');
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($requestOrigin !== '' && $requestOrigin === $allowedOrigin) {
+    header('Access-Control-Allow-Origin: ' . $allowedOrigin);
+    header('Access-Control-Allow-Credentials: true');
+}
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 
-// 处理 CORS 预检请求
+// 處理 CORS 預檢請求
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
     exit(0);
 }
 
 // ============================================================
-// 请求方法验证
+// 身分驗證：本端點僅供已通過 index.php 密碼閘道的使用者呼叫
+// 前端為同源請求，瀏覽器會自動攜帶登入時寫入的 lt_auth Cookie。
+// 使用 hash_equals 進行定長比對，避免時序側信道攻擊。
+// ============================================================
+
+$expectedAuth = hash('sha256', APP_PASSWORD);
+$providedAuth = $_COOKIE['lt_auth'] ?? '';
+if (!is_string($providedAuth) || !hash_equals($expectedAuth, $providedAuth)) {
+    http_response_code(401);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['error' => 'Unauthorized. Please sign in from the home page first.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// ============================================================
+// 請求方法驗證
 // ============================================================
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -217,7 +258,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // ============================================================
-// 请求体解析与验证
+// 請求體解析與驗證
 // ============================================================
 
 $rawInput = file_get_contents('php://input');
@@ -251,7 +292,15 @@ if (!$targetLanguage || !is_string($targetLanguage)) {
     exit;
 }
 
-// 音频大小限制
+// 目標語言長度限制，防止異常/過長輸入造成提示詞注入
+$targetLen = function_exists('mb_strlen') ? mb_strlen($targetLanguage, 'UTF-8') : strlen($targetLanguage);
+if ($targetLen > MAX_TARGET_LANG_LENGTH) {
+    http_response_code(400);
+    echo json_encode(['error' => 'targetLanguage exceeds maximum allowed length.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// 音頻大小限制
 if (strlen($audioBase64) > MAX_AUDIO_SIZE) {
     http_response_code(413);
     echo json_encode(['error' => 'Audio data too large. Maximum is 10MB.'], JSON_UNESCAPED_UNICODE);
@@ -259,17 +308,17 @@ if (strlen($audioBase64) > MAX_AUDIO_SIZE) {
 }
 
 // ============================================================
-// API Key 验证
+// API Key 驗證
 // ============================================================
 
-if (GEMINI_API_KEY === 'your-api-key-here' || empty(GEMINI_API_KEY)) {
+if (GEMINI_API_KEY === 'YOUR_GEMINI_API_KEY' || empty(GEMINI_API_KEY)) {
     http_response_code(500);
     echo json_encode(['error' => 'Server configuration error: GEMINI_API_KEY is not set.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
 // ============================================================
-// 构建 Gemini API 请求
+// 構建 Gemini API 請求
 // ============================================================
 
 $prompt = build_system_prompt($targetLanguage);
@@ -296,7 +345,7 @@ $requestBody = [
 ];
 
 // ============================================================
-// Fallback 模型选择与 API 调用
+// Fallback 模型選擇與 API 調用
 // ============================================================
 
 $startTime = time();
@@ -316,11 +365,11 @@ for ($attempt = 0; $attempt < FALLBACK_MAX_RETRIES; $attempt++) {
 
     $modelIndex = get_available_model_index($state);
     if ($modelIndex === null) {
-        // 全部模型被封锁，计算退避时间
+        // 全部模型被封鎖，計算退避時間
         $backoff = FALLBACK_BASE_BACKOFF * pow(2, $state['consecutive_failures']);
         $backoff = min($backoff, 30);
         if (($elapsed + $backoff) < FALLBACK_TOTAL_TIMEOUT) {
-            sleep($backoff);
+            backoff_sleep($backoff);
             continue;
         }
         $lastError = 'All models are rate-limited. Please wait for cooldown.';
@@ -337,18 +386,18 @@ for ($attempt = 0; $attempt < FALLBACK_MAX_RETRIES; $attempt++) {
     $result = call_gemini_api($model, $requestBody, $timeout);
     $lastErrorModel = $model;
 
-    // --- cURL 错误处理 ---
+    // --- cURL 錯誤處理 ---
     if ($result['curl_errno'] !== 0) {
         $state['blocked_until'][$model] = time() + 60;
         $state['consecutive_failures']++;
         $state['active_model_index'] = ($modelIndex + 1) % count(FALLBACK_MODELS);
         write_fallback_state($state);
         $lastError = 'cURL error on ' . $model . ': ' . $result['curl_error'];
-        sleep(FALLBACK_BASE_BACKOFF);
+        backoff_sleep(FALLBACK_BASE_BACKOFF);
         continue;
     }
 
-    // --- 成功响应 ---
+    // --- 成功響應 ---
     if ($result['http_code'] === 200) {
         $state['consecutive_failures'] = 0;
         $state['blocked_until'][$model] = null;
@@ -361,13 +410,13 @@ for ($attempt = 0; $attempt < FALLBACK_MAX_RETRIES; $attempt++) {
                 $state['blocked_until'][$m] = null;
             }
         } else {
-            // 备援模型成功 → 标记恢复计时器
+            // 備援模型成功 → 標記恢復計時器
             $state['active_model_index'] = $modelIndex;
             $state['primary_restore_at'] = time() + FALLBACK_RESTORE_INTERVAL;
         }
         write_fallback_state($state);
 
-        // 解析并返回结果
+        // 解析並返回結果
         $data = json_decode($result['body'], true);
         if (json_last_error() !== JSON_ERROR_NONE) {
             http_response_code(500);
@@ -395,12 +444,26 @@ for ($attempt = 0; $attempt < FALLBACK_MAX_RETRIES; $attempt++) {
 
         $backoff = FALLBACK_BASE_BACKOFF * pow(2, $state['consecutive_failures'] - 1);
         if ($backoff > 0) {
-            sleep(min($backoff, 10));
+            backoff_sleep(min($backoff, 10));
         }
         continue;
     }
 
-    // --- 5xx 服务端错误（短暂冷却后重试下一个） ---
+    // --- 4xx 客戶端錯誤（除 429 速率限制外均不重試） ---
+    // 400/401/403/422 等表示請求本身有問題，或憑證/權限不足，
+    // 切換模型無法解決，直接將上游錯誤回傳給客戶端，避免無意義地消耗重試次數。
+    if ($result['http_code'] >= 400 && $result['http_code'] < 500) {
+        $errorData = json_decode($result['body'], true);
+        $errorMsg = $errorData['error']['message'] ?? 'Unknown client error';
+        http_response_code($result['http_code']);
+        echo json_encode([
+            'error' => 'Upstream rejected the request (' . $result['http_code'] . '): ' . $errorMsg,
+            'model' => $model
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    // --- 5xx 服務端錯誤（短暫冷卻後重試下一個） ---
     if ($result['http_code'] >= 500) {
         $state['blocked_until'][$model] = time() + 60;
         $state['consecutive_failures']++;
@@ -414,7 +477,7 @@ for ($attempt = 0; $attempt < FALLBACK_MAX_RETRIES; $attempt++) {
 }
 
 // ============================================================
-// 全部模型耗尽 — 返回错误
+// 全部模型耗盡 — 返回錯誤
 // ============================================================
 
 http_response_code(502);

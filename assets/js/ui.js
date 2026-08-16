@@ -1,34 +1,34 @@
 /**
- * ui.js — UI 渲染与 DOM 操作
+ * ui.js — UI 渲染與 DOM 操作
  *
- * 管理所有 DOM 元素的创建、更新、显示/隐藏逻辑。
- * 包括翻译结果显示、历史模态视窗、错误提示、麦克风按钮状态等。
+ * 管理所有 DOM 元素的創建、更新、顯示/隱藏邏輯。
+ * 包括翻譯結果顯示、歷史模態視窗、錯誤提示、麥克風按鈕狀態等。
  */
 
 const UIModule = (function () {
   'use strict';
 
   // ============================================================
-  // DOM 元素缓存
+  // DOM 元素緩存
   // ============================================================
 
   var els = {};
 
-  /** @type {function|null} ESC 键处理器引用（用于防止泄漏） */
+  /** @type {function|null} ESC 鍵處理器引用（用於防止泄漏） */
   var _escHandler = null;
 
   /**
-   * 初始化 UI 模块，缓存 DOM 引用，绑定事件
+   * 初始化 UI 模塊，緩存 DOM 引用，綁定事件
    */
   function init() {
     _cacheElements();
   }
 
   /**
-   * 更新翻译结果显示区域
-   * @param {string} text - 原始翻译文本
+   * 更新翻譯結果顯示區域
+   * @param {string} text - 原始翻譯文本
    * @param {string} original - 原文
-   * @param {string} translated - 译文
+   * @param {string} translated - 譯文
    * @param {boolean} isValid - 是否有效
    */
   function updateTranslation(text, original, translated, isValid) {
@@ -48,14 +48,14 @@ const UIModule = (function () {
       html += '</div>';
       container.innerHTML = html;
 
-      // 滚动到底部
+      // 滾動到底部
       _scrollToBottom();
     }
   }
 
   /**
-   * 显示占位文本
-   * @param {string} text - 占位文本
+   * 顯示佔位文本
+   * @param {string} text - 佔位文本
    */
   function showPlaceholder(text) {
     var container = els.translationContent;
@@ -64,9 +64,9 @@ const UIModule = (function () {
   }
 
   /**
-   * 更新麦克风按钮状态
+   * 更新麥克風按鈕狀態
    * @param {string} status - 'idle' | 'calibrating' | 'active' | 'error'
-   * @param {string} [labelText] - 按钮下方状态标签文字
+   * @param {string} [labelText] - 按鈕下方狀態標籤文字
    */
   function updateMicButton(status, labelText) {
     var btn = els.micBtn;
@@ -77,7 +77,7 @@ const UIModule = (function () {
 
     if (!btn) return;
 
-    // 重置状态
+    // 重置狀態
     btn.classList.remove('mic-btn--recording');
     if (statusLabel) {
       statusLabel.classList.remove('mic-status--calibrating', 'mic-status--active', 'mic-status--idle');
@@ -120,7 +120,7 @@ const UIModule = (function () {
   }
 
   /**
-   * 更新翻译状态指示灯
+   * 更新翻譯狀態指示燈
    * @param {string} status - 'idle' | 'translating'
    */
   function updateTranslationStatus(status) {
@@ -138,7 +138,7 @@ const UIModule = (function () {
   }
 
   /**
-   * 更新服务状态指示器
+   * 更新服務狀態指示器
    * @param {string} status - 'ready' | 'active' | 'error'
    */
   function updateServiceStatus(status) {
@@ -166,8 +166,8 @@ const UIModule = (function () {
   }
 
   /**
-   * 显示 / 隐藏错误提示
-   * @param {string|null} message - 错误消息，null 表示隐藏
+   * 顯示 / 隱藏錯誤提示
+   * @param {string|null} message - 錯誤消息，null 表示隱藏
    */
   function showError(message) {
     var container = els.errorContainer;
@@ -189,18 +189,18 @@ const UIModule = (function () {
   }
 
   // ============================================================
-  // 历史模态视窗
+  // 歷史模態視窗
   // ============================================================
 
   /**
-   * 显示历史模态视窗
-   * @param {Array} historyItems - 历史记录数组
-   * @param {Object} options - 回调函数
+   * 顯示歷史模態視窗
+   * @param {Array} historyItems - 歷史記錄數組
+   * @param {Object} options - 回調函數
    */
   function showHistoryModal(historyItems, options) {
     var opts = options || {};
 
-    // 生成历史列表 HTML
+    // 生成歷史列表 HTML
     var bodyHtml = '';
     if (historyItems.length > 0) {
       for (var i = historyItems.length - 1; i >= 0; i--) {
@@ -227,7 +227,7 @@ const UIModule = (function () {
       bodyHtml = '<div class="modal__body--empty">' + I18nModule.t('noTranslations') + '</div>';
     }
 
-    // 构建模态视窗
+    // 構建模態視窗
     var modalHtml =
       '<div class="modal-overlay animate-fade-in" id="history-modal-overlay">' +
         '<div class="modal animate-scale-in">' +
@@ -265,21 +265,21 @@ const UIModule = (function () {
         '</div>' +
       '</div>';
 
-    // 插入模态视窗
+    // 插入模態視窗
     var modalContainer = document.getElementById('modal-container');
     if (modalContainer) {
       modalContainer.innerHTML = modalHtml;
     }
 
-    // 绑定事件
+    // 綁定事件
     _bindHistoryModalEvents(options);
   }
 
   /**
-   * 关闭历史模态视窗
+   * 關閉歷史模態視窗
    */
   function closeHistoryModal() {
-    // 清理 ESC 键事件处理器，防止泄漏
+    // 清理 ESC 鍵事件處理器，防止泄漏
     if (_escHandler) {
       document.removeEventListener('keydown', _escHandler);
       _escHandler = null;
@@ -291,7 +291,7 @@ const UIModule = (function () {
   }
 
   /**
-   * 当前是否显示历史模态视窗
+   * 當前是否顯示歷史模態視窗
    * @returns {boolean}
    */
   function isHistoryModalOpen() {
@@ -299,11 +299,11 @@ const UIModule = (function () {
   }
 
   // ============================================================
-  // 汇出菜单
+  // 匯出菜單
   // ============================================================
 
   /**
-   * 切换汇出菜单的显示/隐藏
+   * 切換匯出菜單的顯示/隱藏
    */
   function toggleExportMenu() {
     var menu = document.getElementById('export-menu');
@@ -312,11 +312,11 @@ const UIModule = (function () {
   }
 
   // ============================================================
-  // Copy 反馈
+  // Copy 反饋
   // ============================================================
 
   /**
-   * 临时更换按钮图标为 check 图标
+   * 臨時更換按鈕圖標爲 check 圖標
    * @param {HTMLElement} btn
    */
   function showCopySuccess(btn) {
@@ -329,14 +329,14 @@ const UIModule = (function () {
   }
 
   // ============================================================
-  // 国际化刷新
+  // 國際化刷新
   // ============================================================
 
   /**
-   * 刷新所有 UI 中的国际化文字（语言切换后调用）
+   * 刷新所有 UI 中的國際化文字（語言切換後調用）
    */
   function refreshI18n() {
-    // 刷新表单标签
+    // 刷新表單標籤
     var labels = document.querySelectorAll('[data-i18n]');
     labels.forEach(function (el) {
       var key = el.getAttribute('data-i18n');
@@ -345,13 +345,13 @@ const UIModule = (function () {
       }
     });
 
-    // 刷新语言选择中的显示文字
+    // 刷新語言選擇中的顯示文字
     var langSelect = els.langSelect;
     if (langSelect) {
       _updateLanguageOptions(langSelect);
     }
 
-    // 更新占位文字（如果当前没有翻译）
+    // 更新佔位文字（如果當前沒有翻譯）
     if (els.translationContent && !els.translationContent.querySelector('.translation-result')) {
       showPlaceholder(I18nModule.t('waiting'));
     }
@@ -362,7 +362,7 @@ const UIModule = (function () {
   // ============================================================
 
   /**
-   * 缓存所有常用 DOM 元素引用
+   * 緩存所有常用 DOM 元素引用
    */
   function _cacheElements() {
     els.app = document.getElementById('app');
@@ -388,13 +388,13 @@ const UIModule = (function () {
   }
 
   /**
-   * 绑定历史模态视窗的事件
+   * 綁定歷史模態視窗的事件
    * @param {Object} options
    */
   function _bindHistoryModalEvents(options) {
     var opts = options || {};
 
-    // 关闭按钮
+    // 關閉按鈕
     var closeBtn = document.getElementById('close-modal-btn');
     if (closeBtn) {
       closeBtn.addEventListener('click', function () {
@@ -403,7 +403,7 @@ const UIModule = (function () {
       });
     }
 
-    // 点击遮罩关閉
+    // 點擊遮罩關閉
     var overlay = document.getElementById('history-modal-overlay');
     if (overlay) {
       overlay.addEventListener('click', function (e) {
@@ -414,7 +414,7 @@ const UIModule = (function () {
       });
     }
 
-    // 汇出按钮
+    // 匯出按鈕
     var exportBtn = document.getElementById('export-btn');
     if (exportBtn) {
       exportBtn.addEventListener('click', function (e) {
@@ -423,7 +423,7 @@ const UIModule = (function () {
       });
     }
 
-    // 汇出菜单项
+    // 匯出菜單項
     var exportMenu = document.getElementById('export-menu');
     if (exportMenu) {
       exportMenu.addEventListener('click', function (e) {
@@ -439,7 +439,7 @@ const UIModule = (function () {
       });
     }
 
-    // 点击页面其他区域关闭汇出菜单
+    // 點擊頁面其他區域關閉匯出菜單
     document.addEventListener('click', function closeExport(e) {
       var menu = document.getElementById('export-menu');
       var btn = document.getElementById('export-btn');
@@ -448,7 +448,7 @@ const UIModule = (function () {
       }
     });
 
-    // 清除历史按钮
+    // 清除歷史按鈕
     var clearBtn = document.getElementById('clear-history-btn');
     if (clearBtn) {
       clearBtn.addEventListener('click', function () {
@@ -457,7 +457,7 @@ const UIModule = (function () {
       });
     }
 
-    // 复制 & 朗读按钮
+    // 複製 & 朗讀按鈕
     var body = document.getElementById('history-modal-body');
     if (body) {
       body.addEventListener('click', function (e) {
@@ -476,7 +476,7 @@ const UIModule = (function () {
       });
     }
 
-    // ESC 关闭（使用模块级变量防止重复绑定泄漏）
+    // ESC 關閉（使用模塊級變量防止重複綁定泄漏）
     if (_escHandler) {
       document.removeEventListener('keydown', _escHandler);
     }
@@ -490,7 +490,7 @@ const UIModule = (function () {
   }
 
   /**
-   * 更新语言选择下拉选项（用于 i18n 刷新）
+   * 更新語言選擇下拉選項（用於 i18n 刷新）
    * @param {HTMLSelectElement} select
    */
   function _updateLanguageOptions(select) {
@@ -518,7 +518,7 @@ const UIModule = (function () {
   }
 
   /**
-   * 滚动翻译内容区到底部
+   * 滾動翻譯內容區到底部
    */
   function _scrollToBottom() {
     var el = els.translationContent;
@@ -528,7 +528,7 @@ const UIModule = (function () {
   }
 
   /**
-   * HTML 转义
+   * HTML 轉義
    * @param {string} str
    * @returns {string}
    */
@@ -539,8 +539,8 @@ const UIModule = (function () {
   }
 
   /**
-   * 生成 SVG 图标 HTML（引用 sprite.svg）
-   * @param {string} name - 图标名称
+   * 生成 SVG 圖標 HTML（引用 sprite.svg）
+   * @param {string} name - 圖標名稱
    * @param {number} [size=20] - 尺寸
    * @returns {string}
    */
@@ -549,7 +549,7 @@ const UIModule = (function () {
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="assets/icons/sprite.svg#icon-' + name + '"/></svg>';
   }
 
-  // ---- 公开 API ----
+  // ---- 公開 API ----
   return {
     init: init,
     updateTranslation: updateTranslation,

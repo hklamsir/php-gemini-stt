@@ -1,23 +1,23 @@
 /**
- * history.js — 历史记录管理与汇出功能
+ * history.js — 歷史記錄管理與匯出功能
  *
- * 使用 localStorage 持久化翻译历史。
+ * 使用 localStorage 持久化翻譯歷史。
  * 支持：
- * - 添加记录
- * - 获取所有记录
- * - 清除记录
- * - 汇出 JSON / TXT（原文）/ TXT（译文）
- * - 复制到剪贴板
+ * - 添加記錄
+ * - 獲取所有記錄
+ * - 清除記錄
+ * - 匯出 JSON / TXT（原文）/ TXT（譯文）
+ * - 複製到剪貼板
  */
 
 const HistoryModule = (function () {
   'use strict';
 
-  /** localStorage 键名 */
+  /** localStorage 鍵名 */
   var STORAGE_KEY = 'live_translator_history';
 
   /**
-   * 获取所有历史记录
+   * 獲取所有歷史記錄
    * @returns {{ text: string, targetLanguage: string, timestamp: number }[]}
    */
   function getAll() {
@@ -33,9 +33,9 @@ const HistoryModule = (function () {
   }
 
   /**
-   * 添加一条新记录
-   * @param {string} text - 翻译原始文本（含「原文：... 譯文：...」格式）
-   * @param {string} targetLanguage - 目标语言
+   * 添加一條新記錄
+   * @param {string} text - 翻譯原始文本（含「原文：... 譯文：...」格式）
+   * @param {string} targetLanguage - 目標語言
    */
   function add(text, targetLanguage) {
     if (!text || !text.trim()) return;
@@ -50,14 +50,14 @@ const HistoryModule = (function () {
   }
 
   /**
-   * 清除所有历史记录
+   * 清除所有歷史記錄
    */
   function clear() {
     localStorage.removeItem(STORAGE_KEY);
   }
 
   /**
-   * 获取记录数量
+   * 獲取記錄數量
    * @returns {number}
    */
   function count() {
@@ -65,8 +65,8 @@ const HistoryModule = (function () {
   }
 
   /**
-   * 汇出为 JSON（完整记录）
-   * 触发浏览器下载
+   * 匯出爲 JSON（完整記錄）
+   * 觸發瀏覽器下載
    */
   function exportJSON() {
     var history = getAll();
@@ -86,9 +86,9 @@ const HistoryModule = (function () {
   }
 
   /**
-   * 汇出为 TXT（仅原文）
-   * 触发浏览器下载
-   * @param {function(string):{original:string, translated:string}} parseFn - 解析函数
+   * 匯出爲 TXT（僅原文）
+   * 觸發瀏覽器下載
+   * @param {function(string):{original:string, translated:string}} parseFn - 解析函數
    */
   function exportTxtOriginal(parseFn) {
     var history = getAll();
@@ -108,9 +108,9 @@ const HistoryModule = (function () {
   }
 
   /**
-   * 汇出为 TXT（仅译文）
-   * 触发浏览器下载
-   * @param {function(string):{original:string, translated:string}} parseFn - 解析函数
+   * 匯出爲 TXT（僅譯文）
+   * 觸發瀏覽器下載
+   * @param {function(string):{original:string, translated:string}} parseFn - 解析函數
    */
   function exportTxtTranslated(parseFn) {
     var history = getAll();
@@ -129,7 +129,7 @@ const HistoryModule = (function () {
   }
 
   /**
-   * 复制文字到剪贴板
+   * 複製文字到剪貼板
    * @param {string} text
    * @returns {Promise<boolean>} 是否成功
    */
@@ -139,7 +139,7 @@ const HistoryModule = (function () {
         await navigator.clipboard.writeText(text);
         return true;
       }
-      // 降级方案：使用 execCommand
+      // 降級方案：使用 execCommand
       var textarea = document.createElement('textarea');
       textarea.value = text;
       textarea.style.position = 'fixed';
@@ -159,23 +159,23 @@ const HistoryModule = (function () {
   // ============================================================
 
   /**
-   * 保存记录到 localStorage
+   * 保存記錄到 localStorage
    * @param {Array} history
    */
   function _save(history) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
     } catch (e) {
-      // localStorage 可能已满
+      // localStorage 可能已滿
       console.warn('Failed to save history to localStorage:', e);
     }
   }
 
   /**
-   * 触发浏览器下载
-   * @param {string} content - 文件内容
+   * 觸發瀏覽器下載
+   * @param {string} content - 文件內容
    * @param {string} filename - 文件名
-   * @param {string} mimeType - MIME 类型
+   * @param {string} mimeType - MIME 類型
    */
   function _download(content, filename, mimeType) {
     var blob = new Blob([content], { type: mimeType });
@@ -189,7 +189,7 @@ const HistoryModule = (function () {
     URL.revokeObjectURL(url);
   }
 
-  // ---- 公开 API ----
+  // ---- 公開 API ----
   return {
     getAll: getAll,
     add: add,

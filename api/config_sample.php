@@ -2,62 +2,59 @@
 /**
  * Live Translator — API 配置
  *
- * 集中管理 Gemini API 相关的所有设定。
- * 部署时请将 GEMINI_API_KEY 替换为你的实际 API Key。
+ * 集中管理 Gemini API 相關的所有設定。
+ * 部署時請將 GEMINI_API_KEY 替換爲你的實際 API Key。
  *
  * @package LiveTranslator
  */
 
 // ============================================================
-// Gemini API 设定
+// Gemini API 設定
 // ============================================================
 
-/** Gemini API Key — 从 Google AI Studio 获取 */
+/** Gemini API Key — 從 Google AI Studio 獲取 */
 define('GEMINI_API_KEY', 'YOUR_GEMINI_API_KEY');
-
-/** 默认模型（保留向后兼容） */
-define('GEMINI_MODEL', 'gemini-3.5-flash-lite');
 
 // ============================================================
 // 模型 Fallback 配置
 // ============================================================
 
-/** 模型优先级列表（依使用顺序） */
+/** 模型優先級列表（依使用順序） */
 define('FALLBACK_MODELS', [
     'gemini-3.5-flash-lite',   // 主力
-    'gemini-3.1-flash-lite',   // 备援 1
-    'gemini-3.5-flash',        // 备援 2
-    'gemini-3-flash'           // 备援 3
+    'gemini-3.1-flash-lite',   // 備援 1
+    'gemini-3.5-flash',        // 備援 2
+    'gemini-3-flash'           // 備援 3
 ]);
 
-/** 每层模型的 cURL 超时时间（秒），避免总执行时间超过 InfinityFree 限制 */
+/** 每層模型的 cURL 超時時間（秒），避免總執行時間超過 InfinityFree 限制 */
 define('FALLBACK_TIMEOUTS', [15, 8, 4, 1]);
 
-/** Fallback 状态文件路径 */
+/** Fallback 狀態文件路徑 */
 define('FALLBACK_STATE_FILE', __DIR__ . '/fallback_state.json');
 
-/** 429 RPM/TPM 冷却时间（秒） */
+/** 429 RPM/TPM 冷卻時間（秒） */
 define('FALLBACK_COOLDOWN', 120);
 
-/** 429 RPD（每日配额）冷却时间（秒） */
+/** 429 RPD（每日配額）冷卻時間（秒） */
 define('FALLBACK_COOLDOWN_RPD', 3600);
 
-/** 最大重试次数（含首次尝试） */
+/** 最大重試次數（含首次嘗試） */
 define('FALLBACK_MAX_RETRIES', 4);
 
-/** 指数退避基础等待（秒） */
+/** 指數退避基礎等待（秒） */
 define('FALLBACK_BASE_BACKOFF', 2);
 
-/** 总请求时间上限（秒），需低于 InfinityFree 的 PHP 执行限制 */
+/** 總請求時間上限（秒），需低於 InfinityFree 的 PHP 執行限制 */
 define('FALLBACK_TOTAL_TIMEOUT', 28);
 
-/** 非主力模型恢复主力模型的等待时间（秒） */
+/** 非主力模型恢復主力模型的等待時間（秒） */
 define('FALLBACK_RESTORE_INTERVAL', 300);
 
 /**
- * 构建 Gemini API URL（动态模型名）
+ * 構建 Gemini API URL（動態模型名）
  *
- * @param string $model 模型名称
+ * @param string $model 模型名稱
  * @return string 完整 API URL
  */
 function build_gemini_url(string $model): string
@@ -66,38 +63,38 @@ function build_gemini_url(string $model): string
 }
 
 // ============================================================
-// 请求限制
+// 請求限制
 // ============================================================
 
-/** cURL 请求超时时间（秒） */
-define('CURL_TIMEOUT', 30);
-
-/** 最大音频 Base64 长度（约 10MB 原始数据） */
+/** 最大音頻 Base64 長度（約 10MB 原始數據） */
 define('MAX_AUDIO_SIZE', 10 * 1024 * 1024);
 
-/** 音频 MIME 类型 */
+/** 目標語言最大長度（防止異常/過長輸入造成提示詞注入） */
+define('MAX_TARGET_LANG_LENGTH', 50);
+
+/** 音頻 MIME 類型 */
 define('AUDIO_MIME_TYPE', 'audio/webm');
 
 // ============================================================
-// 访问密码
+// 訪問密碼
 // ============================================================
 
-/** 应用访问密码 — 部署时请修改为强密码 */
+/** 應用訪問密碼 — 部署時請修改爲強密碼 */
 define('APP_PASSWORD', 'YOUR_APP_PASSWORD');
 
 // ============================================================
-// 系统提示词
+// 系統提示詞
 // ============================================================
 
 /**
- * 生成翻译系统提示词
+ * 生成翻譯系統提示詞
  *
- * @param string $targetLanguage 目标语言
- * @return string 完整的系统提示词
+ * @param string $targetLanguage 目標語言
+ * @return string 完整的系統提示詞
  */
 function build_system_prompt(string $targetLanguage): string
 {
-    return "你是一位頂尖的即時翻譯官。請仔細聆聽傳入的語音傳入的語音（主要是粵語），並立即將其翻譯成 {$targetLanguage}。\n\n" .
+    return "你是一位頂尖的即時翻譯官。請仔細聆聽傳入的語音（主要是粵語），並立即將其翻譯成 {$targetLanguage}。\n\n" .
         "**極度重要規則：**\n" .
         "1. 只能輸出以下格式，絕對不可包含任何額外的對話、回覆、語氣詞、解釋或元數據（例如「好的」、「我明白了」等）。\n" .
         "格式要求：\n原文：[聽到的語音原文]\n譯文：[翻譯後的文字]\n" .
